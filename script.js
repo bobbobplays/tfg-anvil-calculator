@@ -6,7 +6,7 @@ document.addEventListener('DOMContentLoaded', function() {
   initializeMode();
 
   document.querySelectorAll('.action-icon').forEach(icon => {
-    icon.src = 'res/empty.png';
+    icon.src = 'https://raw.githubusercontent.com/AdrianMiller99/tfg-anvil-calculator/main/res/empty.png';
     icon.setAttribute('data-action', '');
   });
 
@@ -67,7 +67,7 @@ function initializeMode() {
 // Helper function to create an image element for a given action
 function createActionImage(action) {
   const img = document.createElement("img");
-  img.src = `res/${action}.png`;  // Assuming all images are named after the action
+  img.src = `https://raw.githubusercontent.com/AdrianMiller99/tfg-anvil-calculator/main/res/${action}.png`;  // Assuming all images are named after the action
   img.alt = action;
   const capitalizedAction = action.charAt(0).toUpperCase() + action.slice(1);
   img.title = capitalizedAction;
@@ -303,7 +303,7 @@ function resetPage() {
   // Reset instruction sets
   document.querySelectorAll('.instruction-set').forEach(set => {
     const actionIcon = set.querySelector('.action-icon');
-    actionIcon.src = 'res/empty.png';
+    actionIcon.src = 'https://raw.githubusercontent.com/AdrianMiller99/tfg-anvil-calculator/main/res/empty.png';
     actionIcon.setAttribute('data-action', '');
     actionIcon.title = 'None';
 
