@@ -390,3 +390,168 @@ input:checked + .slider:before {
     margin: 10px 0;
   }
 }
+
+/* Saved recipes layout */
+.workspace {
+  max-width: 1400px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  align-items: start;
+  gap: 22px;
+}
+
+.calculator-main {
+  min-width: 0;
+}
+
+.saved-recipes {
+  position: sticky;
+  top: 96px;
+  margin: 20px 0;
+  min-width: 0;
+}
+
+.saved-recipes-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.saved-recipes-heading h2 {
+  margin: 0;
+}
+
+.collapse-button {
+  flex: 0 0 auto;
+  padding: 8px 10px;
+  margin: 0;
+  font-size: 12px;
+  background: #555;
+}
+
+.recipe-name-input {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  margin: 10px 0;
+}
+
+.save-recipe-button {
+  width: 100%;
+  margin: 4px 0 8px;
+}
+
+.recipe-save-message {
+  min-height: 20px;
+  margin: 4px 0 10px;
+  font-size: 12px;
+  color: #35bb31;
+}
+
+.saved-recipes-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.saved-recipe-item {
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+  padding: 8px;
+  border-radius: 6px;
+  background: rgba(127, 127, 127, 0.12);
+}
+
+.saved-recipe-load {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding: 8px;
+  overflow-wrap: anywhere;
+  text-align: left;
+  background: transparent;
+  color: inherit;
+}
+
+.saved-recipe-load:hover {
+  background: rgba(127, 127, 127, 0.18);
+}
+
+.saved-recipe-delete {
+  margin: 0;
+  padding: 6px 9px;
+  background: #a33b3b;
+}
+
+.saved-recipe-delete:hover {
+  background: #842d2d;
+}
+
+.saved-recipes-empty {
+  margin: 8px 0 0;
+  font-size: 13px;
+  opacity: 0.7;
+}
+
+.saved-recipes.collapsed {
+  width: auto;
+}
+
+.saved-recipes.collapsed #saved-recipes-content {
+  display: none;
+}
+
+.saved-recipes.collapsed .saved-recipes-heading {
+  min-width: 0;
+}
+
+.saved-recipes.collapsed .saved-recipes-heading h2 {
+  display: none;
+}
+
+.saved-recipes.collapsed .collapse-button {
+  width: 100%;
+}
+
+.light-mode .saved-recipe-item {
+  background: #f0f0f0;
+}
+
+.dark-mode .saved-recipe-item {
+  background: #292929;
+}
+
+@media (max-width: 900px) {
+  .workspace {
+    grid-template-columns: minmax(0, 1fr) 260px;
+    gap: 12px;
+  }
+}
+
+@media (max-width: 700px) {
+  .workspace {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .calculator-main,
+  .saved-recipes {
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .saved-recipes {
+    position: static;
+    order: 2;
+  }
+
+  .calculator-main {
+    order: 1;
+  }
+
+  .saved-recipes.collapsed {
+    width: 100%;
+  }
+}
