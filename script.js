@@ -15,8 +15,6 @@ document.addEventListener('DOMContentLoaded', function() {
   });
 
   document.getElementById('starting-value').value = '0';
-  document.getElementById('starting-value').value = '0';
-  document.getElementById('starting-value').value = '0';
   document.getElementById('target-value').value = '';
   document.getElementById('result').classList.remove('visible');
 });
