@@ -337,3 +337,148 @@ setupInstructionListener('.instruction-set-3');
 
 
 
+
+
+// Saved recipes: recipes are stored in this browser using localStorage.
+const SAVED_RECIPES_KEY = "tfgAnvilCalculator.savedRecipes.v1";
+const SAVED_RECIPES_COLLAPSED_KEY = "tfgAnvilCalculator.savedRecipesCollapsed";
+
+function readSavedRecipes() {
+  try {
+    const recipes = JSON.parse(localStorage.getItem(SAVED_RECIPES_KEY) || "[]");
+    return Array.isArray(recipes) ? recipes : [];
+  } catch {
+    return [];
+  }
+}
+
+function writeSavedRecipes(recipes) {
+  localStorage.setItem(SAVED_RECIPES_KEY, JSON.stringify(recipes));
+}
+
+function getCurrentRecipeData(name) {
+  return {
+    id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+    name,
+    startingValue: document.getElementById("starting-value").value,
+    targetValue: document.getElementById("target-value").value,
+    instructions: Array.from(document.querySelectorAll(".instruction-set")).map(set => ({
+      action: set.querySelector(".action-icon").getAttribute("data-action") || "",
+      priority: set.querySelector(".priority").value
+    }))
+  };
+}
+
+function renderSavedRecipes() {
+  const list = document.getElementById("saved-recipes-list");
+  if (!list) return;
+
+  const recipes = readSavedRecipes();
+  list.replaceChildren();
+
+  if (recipes.length === 0) {
+    const empty = document.createElement("p");
+    empty.className = "saved-recipes-empty";
+    empty.textContent = "No saved recipes yet.";
+    list.appendChild(empty);
+    return;
+  }
+
+  recipes.forEach(recipe => {
+    const item = document.createElement("div");
+    item.className = "saved-recipe-item";
+
+    const loadButton = document.createElement("button");
+    loadButton.type = "button";
+    loadButton.className = "saved-recipe-load";
+    loadButton.textContent = recipe.name;
+    loadButton.title = "Load this saved recipe";
+    loadButton.addEventListener("click", () => loadSavedRecipe(recipe.id));
+
+    const deleteButton = document.createElement("button");
+    deleteButton.type = "button";
+    deleteButton.className = "saved-recipe-delete";
+    deleteButton.textContent = "Delete";
+    deleteButton.title = `Delete ${recipe.name}`;
+    deleteButton.addEventListener("click", () => deleteSavedRecipe(recipe.id));
+
+    item.append(loadButton, deleteButton);
+    list.appendChild(item);
+  });
+}
+
+function loadSavedRecipe(id) {
+  const recipe = readSavedRecipes().find(item => item.id === id);
+  if (!recipe) return;
+
+  document.getElementById("starting-value").value = recipe.startingValue ?? "0";
+  document.getElementById("target-value").value = recipe.targetValue ?? "";
+
+  document.querySelectorAll(".instruction-set").forEach((set, index) => {
+    const saved = recipe.instructions?.[index] || { action: "", priority: "" };
+    const icon = set.querySelector(".action-icon");
+    const action = saved.action || "";
+    icon.setAttribute("data-action", action);
+    icon.src = action
+      ? `https://raw.githubusercontent.com/AdrianMiller99/tfg-anvil-calculator/main/res/${action}.png`
+      : "https://raw.githubusercontent.com/AdrianMiller99/tfg-anvil-calculator/main/res/empty.png";
+    icon.alt = action || "None";
+    applyTooltipToIcon(icon);
+    set.querySelector(".priority").value = saved.priority || "";
+  });
+
+  document.getElementById("calculation-error").textContent = "";
+  document.getElementById("recipe-save-message").textContent = `Loaded "${recipe.name}".`;
+  document.getElementById("calculate-button").click();
+}
+
+function deleteSavedRecipe(id) {
+  const recipes = readSavedRecipes().filter(recipe => recipe.id !== id);
+  writeSavedRecipes(recipes);
+  renderSavedRecipes();
+  document.getElementById("recipe-save-message").textContent = "Recipe deleted.";
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  const nameInput = document.getElementById("recipe-name");
+  const saveButton = document.getElementById("save-recipe-button");
+  const message = document.getElementById("recipe-save-message");
+  const panel = document.getElementById("saved-recipes");
+  const toggleButton = document.getElementById("toggle-saved-recipes");
+
+  if (!nameInput || !saveButton || !panel || !toggleButton) return;
+
+  renderSavedRecipes();
+
+  const startCollapsed = localStorage.getItem(SAVED_RECIPES_COLLAPSED_KEY) === "true";
+  panel.classList.toggle("collapsed", startCollapsed);
+  toggleButton.textContent = startCollapsed ? "Expand" : "Collapse";
+  toggleButton.setAttribute("aria-expanded", String(!startCollapsed));
+
+  saveButton.addEventListener("click", () => {
+    const name = nameInput.value.trim();
+    if (!name) {
+      message.textContent = "Enter a name for this recipe first.";
+      nameInput.focus();
+      return;
+    }
+
+    const recipes = readSavedRecipes();
+    recipes.unshift(getCurrentRecipeData(name));
+    writeSavedRecipes(recipes);
+    renderSavedRecipes();
+    nameInput.value = "";
+    message.textContent = `Saved "${name}".`;
+  });
+
+  nameInput.addEventListener("keydown", event => {
+    if (event.key === "Enter") saveButton.click();
+  });
+
+  toggleButton.addEventListener("click", () => {
+    const collapsed = panel.classList.toggle("collapsed");
+    toggleButton.textContent = collapsed ? "Expand" : "Collapse";
+    toggleButton.setAttribute("aria-expanded", String(!collapsed));
+    localStorage.setItem(SAVED_RECIPES_COLLAPSED_KEY, String(collapsed));
+  });
+});
