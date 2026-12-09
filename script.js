@@ -85,7 +85,9 @@ function applyTooltipToIcon(iconElement) {
 }
 
 document.getElementById("calculate-button").addEventListener("click", function() {
-  const startingValue = Number.parseInt(document.getElementById("starting-value").value, 10);
+  const startingValueInput = document.getElementById("starting-value");
+  const startingValue = startingValueInput.value.trim() === "" ? 0 : Number.parseInt(startingValueInput.value, 10);
+  if (startingValueInput.value.trim() === "") startingValueInput.value = "0";
   const targetValue = Number.parseInt(document.getElementById("target-value").value, 10);
   const errorElement = document.getElementById("calculation-error");
   errorElement.textContent = "";
