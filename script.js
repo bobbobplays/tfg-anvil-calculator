@@ -65,7 +65,7 @@ function initializeMode() {
 // Helper function to create an image element for a given action
 function createActionImage(action) {
   const img = document.createElement("img");
-  img.src = action === "draw" ? "draw-custom.png" : `https://raw.githubusercontent.com/AdrianMiller99/tfg-anvil-calculator/main/res/${action}.png`;  // Assuming all images are named after the action
+  img.src = action === "draw" ? "draw-custom.svg" : `https://raw.githubusercontent.com/AdrianMiller99/tfg-anvil-calculator/main/res/${action}.png`;  // Assuming all images are named after the action
   img.alt = action;
   const capitalizedAction = action.charAt(0).toUpperCase() + action.slice(1);
   img.title = capitalizedAction;
@@ -448,7 +448,7 @@ function loadSavedRecipe(id) {
     const action = saved.action || "";
     icon.setAttribute("data-action", action);
     icon.src = action
-      ? (action === "draw" ? "draw-custom.png" : `https://raw.githubusercontent.com/AdrianMiller99/tfg-anvil-calculator/main/res/${action}.png`)
+      ? (action === "draw" ? "draw-custom.svg" : `https://raw.githubusercontent.com/AdrianMiller99/tfg-anvil-calculator/main/res/${action}.png`)
       : "https://raw.githubusercontent.com/AdrianMiller99/tfg-anvil-calculator/main/res/empty.png";
     icon.alt = action || "None";
     applyTooltipToIcon(icon);
