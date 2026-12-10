@@ -70,9 +70,9 @@
 
   <section class="card">
     <h2>Starting Value</h2>
-    <input type="number" id="starting-value" placeholder="Enter current value" class="input-field" value="0">
+    <input type="number" id="starting-value" placeholder="Enter current value" class="input-field" value="0" min="0" step="1">
     <h2 style="margin-top: 20px;">Target Value</h2>
-    <input type="number" id="target-value" placeholder="Enter target value" class="input-field">
+    <input type="number" id="target-value" placeholder="Enter target value" class="input-field" min="0" step="1">
     <button id="calculate-button">Calculate</button>
     <p id="calculation-error" role="alert" style="color: #e05b5b;"></p>
   </section>
@@ -122,6 +122,6 @@
   </div>
 </div>
 
-<script src="script.js?v=20261209-2"></script>
+<script src="script.js?v=20261210-1"></script>
 </body>
 </html>
