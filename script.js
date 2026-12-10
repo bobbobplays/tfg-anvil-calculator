@@ -92,8 +92,10 @@ document.getElementById("calculate-button").addEventListener("click", function()
   const targetValue = targetValueInput.value.trim() === "" ? NaN : Number(targetValueInput.value);
   const errorElement = document.getElementById("calculation-error");
   errorElement.textContent = "";
-  if (!Number.isInteger(startingValue) || startingValue < 0 || !Number.isInteger(targetValue) || targetValue < 0) {
-    errorElement.textContent = "Enter a valid starting value and target value (0 or higher).";
+  const MAX_CALCULATION_VALUE = 10000;
+  if (!Number.isSafeInteger(startingValue) || startingValue < 0 || startingValue > MAX_CALCULATION_VALUE ||
+      !Number.isSafeInteger(targetValue) || targetValue < 0 || targetValue > MAX_CALCULATION_VALUE) {
+    errorElement.textContent = "Enter whole-number starting and target values between 0 and 10,000.";
     return;
   }
 
@@ -120,40 +122,13 @@ document.getElementById("calculate-button").addEventListener("click", function()
     draw: -15
   };
 
-  function selectBestHit(preTargetValue, remainingHits) {
-    let bestHitAction = null;
-    let minActions = Infinity;
-
-    remainingHits.forEach(hit => {
-      const hitValue = actions[hit];
-      const actionsNeeded = Math.ceil(preTargetValue / hitValue);
-      if (actionsNeeded < minActions && (preTargetValue % hitValue === 0 || preTargetValue + hitValue <= targetValue)) {
-        minActions = actionsNeeded;
-        bestHitAction = hit;
-      }
-    });
-
-    return bestHitAction;
-  }
-
-  function calculateSetupActions(startingValue, targetValue, instructions) {
-    let instructionSum = 0;
-    instructions.forEach(instr => {
-      if (instr.action === "hit") {
-        const bestHit = selectBestHit(targetValue - instructionSum, ["hit1", "hit2", "hit3"]);
-        instructionSum += actions[bestHit];
-        instr.action = bestHit;
-      } else {
-        instructionSum += actions[instr.action];
-      }
-    });
-
-    const preTargetValue = targetValue - instructionSum;
-    if (preTargetValue < 0) return null;
+  function findSetupActions(startingValue, preTargetValue) {
+    // Three instruction slots can add at most 45 negative value, so this
+    // bound keeps the search finite while covering every valid instruction set.
+    if (!Number.isSafeInteger(preTargetValue) || preTargetValue < 0 ||
+        preTargetValue > MAX_CALCULATION_VALUE + 45) return null;
     if (startingValue === preTargetValue) return [];
 
-    // Breadth-first search finds the fewest setup actions from the chosen
-    // starting value, allowing both positive and negative smithing actions.
     const maxValue = Math.max(startingValue, preTargetValue) + 16;
     const queue = [startingValue];
     const previous = new Map([[startingValue, null]]);
@@ -181,6 +156,50 @@ document.getElementById("calculate-button").addEventListener("click", function()
       current = previous.get(current);
     }
     return setupActions.reverse();
+  }
+
+  function calculateSetupActions(startingValue, targetValue, instructions) {
+    // A Hit can be -3, -6, or -9. Try each valid combination and choose
+    // the one that produces the shortest setup sequence.
+    let best = null;
+
+    function searchInstructions(index, instructionSum, resolvedInstructions) {
+      if (index === instructions.length) {
+        const preTargetValue = targetValue - instructionSum;
+        const setupActions = findSetupActions(startingValue, preTargetValue);
+        if (setupActions !== null &&
+            (best === null || setupActions.length < best.setupActions.length)) {
+          best = { setupActions, instructions: resolvedInstructions };
+        }
+        return;
+      }
+
+      const instruction = instructions[index];
+      if (instruction.action === "hit") {
+        for (const hitAction of ["hit1", "hit2", "hit3"]) {
+          searchInstructions(
+            index + 1,
+            instructionSum + actions[hitAction],
+            [...resolvedInstructions, { ...instruction, action: hitAction }]
+          );
+        }
+        return;
+      }
+
+      const amount = actions[instruction.action];
+      if (!Number.isFinite(amount)) return;
+      searchInstructions(
+        index + 1,
+        instructionSum + amount,
+        [...resolvedInstructions, { ...instruction }]
+      );
+    }
+
+    searchInstructions(0, 0, []);
+    if (best === null) return null;
+
+    instructions.splice(0, instructions.length, ...best.instructions);
+    return best.setupActions;
   }
 
   function sortInstructions(instructions) {
