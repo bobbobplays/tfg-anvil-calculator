@@ -86,9 +86,9 @@ function applyTooltipToIcon(iconElement) {
 
 document.getElementById("calculate-button").addEventListener("click", function() {
   const startingValueInput = document.getElementById("starting-value");
-  const startingValue = startingValueInput.value.trim() === "" ? 0 : Number.parseInt(startingValueInput.value, 10);
+  const startingValue = startingValueInput.value.trim() === "" ? 0 : Number(startingValueInput.value);
   if (startingValueInput.value.trim() === "") startingValueInput.value = "0";
-  const targetValue = Number.parseInt(document.getElementById("target-value").value, 10);
+  const targetValue = Number(document.getElementById("target-value").value);
   const errorElement = document.getElementById("calculation-error");
   errorElement.textContent = "";
   if (!Number.isInteger(startingValue) || startingValue < 0 || !Number.isInteger(targetValue) || targetValue < 0) {
@@ -430,8 +430,11 @@ function loadSavedRecipe(id) {
   });
 
   document.getElementById("calculation-error").textContent = "";
-  document.getElementById("recipe-save-message").textContent = `Loaded "${recipe.name}".`;
-  document.getElementById("calculate-button").click();
+  const loadedStartingValue = recipe.startingValue === "" || recipe.startingValue == null ? "0 (empty when saved)" : recipe.startingValue;
+  const loadedTargetValue = recipe.targetValue ?? "(empty)";
+  document.getElementById("recipe-save-message").textContent =
+    `Loaded "${recipe.name}". Saved values — Starting: ${loadedStartingValue}; Target: ${loadedTargetValue}. Check the fields, then click Calculate.`;
+  document.getElementById("result").classList.remove("visible");
 }
 
 function deleteSavedRecipe(id) {
