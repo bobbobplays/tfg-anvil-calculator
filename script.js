@@ -398,6 +398,12 @@ function renderSavedRecipes() {
     loadButton.title = "Load this saved recipe";
     loadButton.addEventListener("click", () => loadSavedRecipe(recipe.id));
 
+    const targetBadge = document.createElement("span");
+    targetBadge.className = "saved-recipe-target";
+    targetBadge.textContent = recipe.targetValue ?? "—";
+    targetBadge.title = `Target Value: ${recipe.targetValue ?? "not set"}`;
+    targetBadge.setAttribute("aria-label", `Target Value: ${recipe.targetValue ?? "not set"}`);
+
     const deleteButton = document.createElement("button");
     deleteButton.type = "button";
     deleteButton.className = "saved-recipe-delete";
@@ -405,7 +411,7 @@ function renderSavedRecipes() {
     deleteButton.title = `Delete ${recipe.name}`;
     deleteButton.addEventListener("click", () => deleteSavedRecipe(recipe.id));
 
-    item.append(loadButton, deleteButton);
+    item.append(loadButton, targetBadge, deleteButton);
     list.appendChild(item);
   });
 }
@@ -431,10 +437,7 @@ function loadSavedRecipe(id) {
   });
 
   document.getElementById("calculation-error").textContent = "";
-  const loadedStartingValue = recipe.startingValue === "" || recipe.startingValue == null ? "0 (empty when saved)" : recipe.startingValue;
-  const loadedTargetValue = recipe.targetValue ?? "(empty)";
-  document.getElementById("recipe-save-message").textContent =
-    `Loaded "${recipe.name}". Saved values — Starting: ${loadedStartingValue}; Target: ${loadedTargetValue}. Check the fields, then click Calculate.`;
+  document.getElementById("recipe-save-message").textContent = `Loaded "${recipe.name}".`;
   document.getElementById("result").classList.remove("visible");
 }
 
