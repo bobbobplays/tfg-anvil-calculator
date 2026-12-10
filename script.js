@@ -88,7 +88,8 @@ document.getElementById("calculate-button").addEventListener("click", function()
   const startingValueInput = document.getElementById("starting-value");
   const startingValue = startingValueInput.value.trim() === "" ? 0 : Number(startingValueInput.value);
   if (startingValueInput.value.trim() === "") startingValueInput.value = "0";
-  const targetValue = Number(document.getElementById("target-value").value);
+  const targetValueInput = document.getElementById("target-value");
+  const targetValue = targetValueInput.value.trim() === "" ? NaN : Number(targetValueInput.value);
   const errorElement = document.getElementById("calculation-error");
   errorElement.textContent = "";
   if (!Number.isInteger(startingValue) || startingValue < 0 || !Number.isInteger(targetValue) || targetValue < 0) {
