@@ -479,6 +479,19 @@ input:checked + .slider:before {
   background: rgba(127, 127, 127, 0.18);
 }
 
+.saved-recipe-target {
+  align-self: center;
+  flex: 0 0 auto;
+  min-width: 30px;
+  padding: 5px 8px;
+  border-radius: 5px;
+  background: rgba(127, 127, 127, 0.2);
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
 .saved-recipe-delete {
   margin: 0;
   padding: 6px 9px;
